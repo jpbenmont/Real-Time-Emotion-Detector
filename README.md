@@ -1,5 +1,6 @@
 # Real Time Emotion Detector (AffectPulse)
 
+[![CI](https://github.com/jpbenmont/Real-Time-Emotion-Detector/actions/workflows/ci.yml/badge.svg)](https://github.com/jpbenmont/Real-Time-Emotion-Detector/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x%20CUDA%20AMP-EE4C2C?logo=pytorch&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-478%20Landmarks-0097A7)
