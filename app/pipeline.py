@@ -17,6 +17,7 @@ from app.classifier import ModelManager, get_vram_mb
 from app.config import CANONICAL_EMOTIONS, settings
 from app.detector import YuNetFaceDetector, align_face_crop
 from app.fusion import MultimodalFusionEngine
+from app.mesh import AdaptiveLandmarkSmoother, MediaPipeFaceMeshDetector
 from app.schemas import (
     AudioTelemetry,
     BoundingBox,
@@ -47,6 +48,12 @@ class EmotionPipeline:
             nms_threshold=settings.face_nms_threshold,
             max_faces=settings.max_faces,
         )
+        self.mesh_detector: MediaPipeFaceMeshDetector | None = None
+        try:
+            self.mesh_detector = MediaPipeFaceMeshDetector(max_faces=min(4, settings.max_faces))
+        except Exception as exc:
+            logger.warning("MediaPipe FaceLandmarker unavailable, using YuNet 5-pt: %s", exc)
+        self.landmark_smoother = AdaptiveLandmarkSmoother()
         self.tracker = SimpleFaceTracker()
         self.smoother = EmotionEMASmoother(alpha=settings.ema_alpha)
         self.session_logger = SessionLogger()
@@ -60,6 +67,7 @@ class EmotionPipeline:
         with self._lock:
             self.tracker.reset()
             self.smoother.reset()
+            self.landmark_smoother.reset()
             self.session_logger.reset()
             self.fusion.reset()
             self._frame_times.clear()
@@ -103,13 +111,32 @@ class EmotionPipeline:
         h, w = frame_bgr.shape[:2]
 
         with self._lock:
-            # Stage 1: YuNet face detection
+            # Stage 1: MediaPipe 478-point Face Landmarker (falls back to YuNet 5-pt)
             t_det0 = time.perf_counter()
-            detections = self.detector.detect(frame_bgr)
+            dense_by_idx: list[tuple[list[list[float]], dict[str, float]]] = []
+            detections = []
+            if self.mesh_detector is not None:
+                try:
+                    dense_results = self.mesh_detector.detect(frame_bgr)
+                    for dr in dense_results:
+                        detections.append(dr.face)
+                        dense_by_idx.append((dr.mesh_points, dr.blendshapes))
+                except Exception as exc:
+                    logger.warning("MediaPipe frame error, falling back to YuNet: %s", exc)
+            if not detections and self.mesh_detector is None:
+                detections = self.detector.detect(frame_bgr)
             det_ms = (time.perf_counter() - t_det0) * 1000.0
 
             # Stage 2: Persistent multi-face tracking
             tracked = self.tracker.update(detections)
+
+            # Match dense mesh & blendshapes back to each tracked detection
+            mesh_lookup: dict[int, tuple[list[list[float]], dict[str, float]]] = {}
+            if dense_by_idx:
+                for (tid, face), (m_pts, bs) in zip(tracked, dense_by_idx, strict=True):
+                    face_w = max(1.0, face.bbox[2] - face.bbox[0])
+                    smoothed_pts = self.landmark_smoother.smooth(tid, m_pts, face_w)
+                    mesh_lookup[tid] = (smoothed_pts, bs)
 
             # Stage 3: Align + batched emotion classification
             t_cls0 = time.perf_counter()
@@ -144,6 +171,7 @@ class EmotionPipeline:
                 display_emotion = "uncertain" if uncertain else raw_emotion
                 eng_score, eng_band = compute_engagement_score(smoothed)
 
+                m_pts, bs = mesh_lookup.get(tid, ([], {}))
                 face_preds.append(
                     FacePrediction(
                         track_id=tid,
@@ -158,6 +186,8 @@ class EmotionPipeline:
                             LandmarkPoint(x=round(px, 1), y=round(py, 1))
                             for px, py in face.landmarks
                         ],
+                        mesh_points=m_pts,
+                        blendshapes=bs,
                         emotion=display_emotion,
                         raw_emotion=raw_emotion,
                         confidence=round(confidence, 4),

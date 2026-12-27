@@ -294,44 +294,87 @@ function updateMultimodalPanel(mm) {
   }
 }
 
+// MediaPipe 478-point canonical facial contour loops (clean studio wireframe)
+const FACE_OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109,10];
+const LEFT_EYE = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,33];
+const RIGHT_EYE = [263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466,263];
+const LEFT_BROW = [70,63,105,66,107,55,65,52,53,46];
+const RIGHT_BROW = [300,293,334,296,336,285,295,282,283,276];
+const NOSE_BRIDGE = [168,6,197,195,5,4,1];
+const NOSE_BASE = [98,97,2,326,327];
+const LIPS_OUTER = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185,61];
+const LIPS_INNER = [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191,78];
+const LEFT_IRIS = [469,470,471,472,469];
+const RIGHT_IRIS = [474,475,476,477,474];
+const CONTOURS = [FACE_OVAL, LEFT_EYE, RIGHT_EYE, LEFT_BROW, RIGHT_BROW, NOSE_BRIDGE, NOSE_BASE, LIPS_OUTER, LIPS_INNER];
+
+function drawPath(ctx, pts, indices, mapX, mapY) {
+  ctx.beginPath();
+  let started = false;
+  for (const idx of indices) {
+    const p = pts[idx];
+    if (!p) continue;
+    const x = mapX(p[0]);
+    const y = mapY(p[1]);
+    if (!started) { ctx.moveTo(x, y); started = true; }
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
 // Crisp precision corner brackets instead of clunky thick boxes
 function drawCornerBox(ctx, x1, y1, x2, y2, color) {
-  const len = Math.max(10, Math.min(24, (x2 - x1) * 0.2));
+  const len = Math.max(12, Math.min(28, (x2 - x1) * 0.18));
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.75;
   ctx.beginPath();
-  // TL
   ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1);
-  // TR
   ctx.moveTo(x2 - len, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + len);
-  // BR
   ctx.moveTo(x2, y2 - len); ctx.lineTo(x2, y2); ctx.lineTo(x2 - len, y2);
-  // BL
   ctx.moveTo(x1 + len, y2); ctx.lineTo(x1, y2); ctx.lineTo(x1, y2 - len);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(255,255,255,0.16)";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.lineWidth = 0.75;
   ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
 }
 
 function drawTelemetry(t) {
-  if (overlay.width !== t.frame_width || overlay.height !== t.frame_height) {
-    overlay.width = t.frame_width;
-    overlay.height = t.frame_height;
+  // Match HiDPI canvas size and exact object-fit: cover projection so ALL 478 dots
+  // lock pixel-accurately onto the webcam video regardless of aspect ratio.
+  const cw = overlay.clientWidth || t.frame_width;
+  const ch = overlay.clientHeight || t.frame_height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.round(cw * dpr);
+  const targetH = Math.round(ch * dpr);
+  if (overlay.width !== targetW || overlay.height !== targetH) {
+    overlay.width = targetW;
+    overlay.height = targetH;
   }
-  overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
-  const showPts = el("toggle-landmarks").checked;
+  overlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  overlayCtx.clearRect(0, 0, cw, ch);
+
+  const scale = Math.max(cw / t.frame_width, ch / t.frame_height);
+  const offX = (cw - t.frame_width * scale) * 0.5;
+  const offY = (ch - t.frame_height * scale) * 0.5;
+  const mapX = (px) => px * scale + offX;
+  const mapY = (py) => py * scale + offY;
+
+  const showMesh = el("toggle-landmarks").checked;
 
   for (const face of t.faces) {
     const color = COLORS[face.emotion] || "#f2f3f5";
-    const { x1, y1, x2, y2 } = face.bbox;
+    const x1 = mapX(face.bbox.x1);
+    const y1 = mapY(face.bbox.y1);
+    const x2 = mapX(face.bbox.x2);
+    const y2 = mapY(face.bbox.y2);
     drawCornerBox(overlayCtx, x1, y1, x2, y2, color);
 
+    // Subtle precision label chip
     const label = `${face.emotion.toUpperCase()}  ${(face.confidence * 100).toFixed(0)}%`;
     overlayCtx.font = "500 11px 'JetBrains Mono', monospace";
     const tw = overlayCtx.measureText(label).width + 14;
-    const ly = Math.max(4, y1 - 24);
+    const ly = Math.max(6, y1 - 24);
     overlayCtx.fillStyle = "rgba(11, 12, 14, 0.84)";
     overlayCtx.fillRect(x1, ly, tw, 19);
     overlayCtx.fillStyle = color;
@@ -339,11 +382,50 @@ function drawTelemetry(t) {
     overlayCtx.fillStyle = "#f2f3f5";
     overlayCtx.fillText(label, x1 + 8, ly + 13);
 
-    if (showPts && face.landmarks) {
-      overlayCtx.fillStyle = "rgba(242, 243, 245, 0.78)";
+    if (!showMesh) continue;
+
+    if (face.mesh_points && face.mesh_points.length >= 468) {
+      const pts = face.mesh_points;
+
+      // Delicate wireframe contours (studio mocap aesthetic)
+      overlayCtx.strokeStyle = "rgba(242, 243, 245, 0.24)";
+      overlayCtx.lineWidth = 0.85;
+      for (const loop of CONTOURS) {
+        drawPath(overlayCtx, pts, loop, mapX, mapY);
+      }
+
+      // Crisp iris rings when 478-point iris tracking is available
+      if (pts.length >= 478) {
+        overlayCtx.strokeStyle = color;
+        overlayCtx.globalAlpha = 0.72;
+        overlayCtx.lineWidth = 1.0;
+        drawPath(overlayCtx, pts, LEFT_IRIS, mapX, mapY);
+        drawPath(overlayCtx, pts, RIGHT_IRIS, mapX, mapY);
+        overlayCtx.globalAlpha = 1.0;
+      }
+
+      // All 478 precision micro-dots
+      overlayCtx.fillStyle = "rgba(242, 243, 245, 0.56)";
+      for (let i = 0; i < pts.length; i++) {
+        const px = mapX(pts[i][0]);
+        const py = mapY(pts[i][1]);
+        overlayCtx.fillRect(px - 0.8, py - 0.8, 1.6, 1.6);
+      }
+
+      // True pupil/iris center highlights
+      if (pts.length >= 478) {
+        overlayCtx.fillStyle = color;
+        for (const irisIdx of [468, 473]) {
+          overlayCtx.beginPath();
+          overlayCtx.arc(mapX(pts[irisIdx][0]), mapY(pts[irisIdx][1]), 2.2, 0, Math.PI * 2);
+          overlayCtx.fill();
+        }
+      }
+    } else if (face.landmarks) {
+      overlayCtx.fillStyle = "rgba(242, 243, 245, 0.82)";
       for (const pt of face.landmarks) {
         overlayCtx.beginPath();
-        overlayCtx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2);
+        overlayCtx.arc(mapX(pt.x), mapY(pt.y), 2.0, 0, Math.PI * 2);
         overlayCtx.fill();
       }
     }

@@ -24,6 +24,8 @@ class FacePrediction(BaseModel):
     bbox: BoundingBox
     det_score: float
     landmarks: list[LandmarkPoint] = Field(default_factory=list)
+    mesh_points: list[list[float]] = Field(default_factory=list)
+    blendshapes: dict[str, float] = Field(default_factory=dict)
     emotion: str
     raw_emotion: str
     confidence: float
