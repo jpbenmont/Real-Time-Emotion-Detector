@@ -1,12 +1,13 @@
-# AffectPulse — Multimodal Emotion & Engagement Studio
+# Real Time Emotion Detector (AffectPulse)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x%20CUDA%20AMP-EE4C2C?logo=pytorch&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-478%20Landmarks-0097A7)
 ![FastAPI](https://img.shields.io/badge/FastAPI-WebSockets-009688?logo=fastapi&logoColor=white)
 ![Languages](https://img.shields.io/badge/Speech-99%2B%20Languages-1f2937)
 ![License](https://img.shields.io/badge/Code%20License-MIT-blue)
 
-A real-time **multimodal facial, voice-tone, and speech emotion studio** built with **OpenCV YuNet**, **ConvNeXt-V2-Large / ViT-Base**, **faster-whisper (99+ languages)**, **RoBERTa GoEmotions (28 emotions)**, **Wav2Vec2 SER**, **PyTorch CUDA AMP**, **ONNX Runtime**, and **FastAPI WebSockets**.
+A real-time **multimodal facial, voice-tone, and speech emotion studio** built with **MediaPipe 478-point Face Landmarker** (+ YuNet fallback), **ConvNeXt-V2-Large / ViT-Base**, **faster-whisper (99+ languages)**, **RoBERTa GoEmotions (28 emotions)**, **Wav2Vec2 SER**, **PyTorch CUDA AMP**, **ONNX Runtime**, and **FastAPI WebSockets**.
 
 Fuses **what your face shows**, **how your voice sounds**, and **what you say in any language** into **14 unified emotions**, tracks engagement over time, and flags cross-modal mismatches (e.g., smiling while speaking angrily).
 
@@ -16,7 +17,7 @@ Fuses **what your face shows**, **how your voice sounds**, and **what you say in
 
 ```mermaid
 flowchart LR
-    A["Browser Camera + Mic\n(or Video Upload)"] -->|"JPEG over /ws/stream"| B["Vision Pipeline\nYuNet + 5-pt Align + Tracker\nConvNeXt-V2L / ViT-Base"]
+    A["Browser Camera + Mic\n(or Video Upload)"] -->|"JPEG over /ws/stream"| B["Vision Pipeline\nMediaPipe 478-pt Mesh + Iris Align\nConvNeXt-V2L / ViT-Base"]
     A -->|"16kHz PCM WAV over /ws/audio"| C["Audio Pipeline\nfaster-whisper (99+ langs)\nTranslate -> GoEmotions (28)\nWav2Vec2 SER (Tone)"]
     B -->|"7 Core Emotions + Compound Cues"| D["Multimodal Fusion Engine\nFace 45% · Voice 25% · Speech 30%\nEMA Smoothing + Mismatch Check"]
     C -->|"14 Unified + 28 GoEmotions"| D
@@ -29,7 +30,7 @@ flowchart LR
 - **3-Modality Fusion (14 Unified / 28 Speech Emotions):** Combines facial expressions (`angry, disgust, fear, happy, neutral, sad, surprise` + compound cues `excited, confused, frustrated, anxious, calm`), acoustic voice tone (`Wav2Vec2 SER`), and spoken semantics (`RoBERTa GoEmotions` 28 classes).
 - **99+ Language Speech Support:** `faster-whisper` auto-detects spoken language (Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Spanish, French, German, Arabic, Japanese, Korean, Chinese, English, and more), displays the native transcript, and translates non-English utterances internally to English for accurate GoEmotions scoring — no extra model swap needed.
 - **Cross-Modal Mismatch / Sarcasm Indicator:** Surfaces subtle alerts when facial expression contradicts spoken sentiment (e.g., smiling face vs. angry/frustrated words).
-- **Modern Vision Pipeline:** OpenCV **YuNet ONNX** detector + **5-point eye-landmark alignment** + **15% context margin** + **IoU/centroid multi-face tracker** + **EMA temporal smoothing** with confidence gating.
+- **Modern Vision & 478-Point Mesh Tracking:** **MediaPipe Face Landmarker** tracks **478 3D facial landmarks + true iris centers + ARKit blendshapes** with **adaptive EMA smoothing** and HiDPI `object-fit: cover` projection (falls back to **OpenCV YuNet ONNX** automatically). Crops use a **15% context margin** and sub-pixel iris alignment.
 - **Hot-Swappable Backends:** Switch live between **`ConvNeXt-V2-Large`** and **`ViT-Base Multi-Dataset`**, and between **PyTorch CUDA (`BF16`/`FP16`/`FP32`)** and **ONNX Runtime**.
 - **Clean Studio UI:** Restrained obsidian interface with precision corner-bracket overlays, live mic dB meter, dynamic emotion distribution (top 7 + expandable 14), Chart.js timeline, video upload analysis, and one-click CSV/JSON exports.
 - **Engineering Polish:** `uv` + `pyproject.toml`, Pydantic v2, `.env.example`, Ruff lint, `pytest` unit tests, Docker + Compose, GitHub Actions CI, ONNX export script, and local hardware benchmarking.
@@ -126,7 +127,8 @@ Application source code is released under the **MIT License** ([LICENSE](LICENSE
 
 | Asset | Author / Repo | License |
 | :--- | :--- | :--- |
-| **YuNet Face Detector** | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo) | MIT |
+| **MediaPipe Face Landmarker** | [google-ai-edge/mediapipe](https://github.com/google-ai-edge/mediapipe) (`face_landmarker.task`) | **Apache-2.0** |
+| **YuNet Face Detector (fallback)** | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo) | MIT |
 | **ConvNeXt-V2 Large FER** | [DrGM/DrGM-ConvNeXt-V2L-Facial-Emotion-Recognition](https://huggingface.co/DrGM/DrGM-ConvNeXt-V2L-Facial-Emotion-Recognition) | **CC-BY-NC-4.0** |
 | **ViT-Base Multi-Dataset FER** | [jihedjabnoun/vit-face-emotion-recognition](https://huggingface.co/jihedjabnoun/vit-face-emotion-recognition) | **Apache-2.0** |
 | **Speech Recognition (99+ langs)** | [Systran/faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) | **MIT** |

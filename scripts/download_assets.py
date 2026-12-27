@@ -22,6 +22,7 @@ from transformers import AutoConfig
 
 from app.config import MODEL_REGISTRY, MODELS_DIR
 from app.detector import ensure_yunet_model
+from app.mesh import ensure_face_landmarker_model
 
 MODEL_FILES = ("config.json", "preprocessor_config.json", "model.safetensors")
 
@@ -162,6 +163,11 @@ def main() -> None:
 
     yunet_path = ensure_yunet_model()
     print(f"[OK] YuNet ONNX: {yunet_path} ({yunet_path.stat().st_size:,} bytes)", flush=True)
+    mp_path = ensure_face_landmarker_model()
+    print(
+        f"[OK] MediaPipe FaceLandmarker: {mp_path} ({mp_path.stat().st_size:,} bytes)",
+        flush=True,
+    )
 
     for key in args.models:
         spec = MODEL_REGISTRY[key]
