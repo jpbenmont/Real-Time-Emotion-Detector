@@ -16,12 +16,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dev dependencies
+      - name: Install dependencies (CPU)
         run: |
-          uv pip install --system pytest ruff numpy opencv-python-headless pydantic pydantic-settings fastapi httpx
+          uv venv
+          uv pip install --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install pytest ruff numpy opencv-python-headless pydantic pydantic-settings fastapi httpx transformers
 
       - name: Lint with Ruff
-        run: ruff check app scripts tests
+        run: uv run --no-sync ruff check app scripts tests
 
       - name: Run unit tests
-        run: pytest -v
+        run: uv run --no-sync pytest -v
