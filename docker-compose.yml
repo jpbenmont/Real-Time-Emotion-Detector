@@ -1,0 +1,17 @@
+services:
+  affectpulse:
+    build: .
+    container_name: affectpulse
+    ports:
+      - "8000:8000"
+    environment:
+      - AFFECTPULSE_DEFAULT_MODEL=convnextv2
+      - AFFECTPULSE_PRECISION=bf16
+      - AFFECTPULSE_PRELOAD_MODEL=true
+    volumes:
+      - ./models:/app/models
+      - hf_cache:/root/.cache/huggingface
+    restart: unless-stopped
+
+volumes:
+  hf_cache:

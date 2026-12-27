@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Model artifacts & caches (downloaded via scripts/download_assets.py)
+models/
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.safetensors
+.hf_cache/
+
+# Uploads & runtime outputs
+uploads/
+tmp/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
