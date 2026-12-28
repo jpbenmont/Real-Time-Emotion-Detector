@@ -5,7 +5,10 @@ description = "Real-time multimodal emotion & engagement studio with MediaPipe 4
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = { text = "MIT" }
-authors = [{ name = "AffectPulse Contributors" }]
+authors = [
+    { name = "Jayaprakash P", email = "jpbenmont@gmail.com" },
+    { name = "Jahnavi V", email = "jahnaviv2003@gmail.com" },
+]
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",

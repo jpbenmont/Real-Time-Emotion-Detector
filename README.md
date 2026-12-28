@@ -135,3 +135,10 @@ Application source code is released under the **MIT License** ([LICENSE](LICENSE
 | **Speech Recognition (99+ langs)** | [Systran/faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) | **MIT** |
 | **28-Emotion Text Classifier** | [SamLowe/roberta-base-go_emotions](https://huggingface.co/SamLowe/roberta-base-go_emotions) | **MIT** |
 | **Voice Tone SER Classifier** | [Dpngtm/wav2vec2-emotion-recognition](https://huggingface.co/Dpngtm/wav2vec2-emotion-recognition) | **MIT** |
+
+---
+
+## Contributors
+
+- **Jayaprakash P** — `jpbenmont@gmail.com`
+- **Jahnavi V** — `jahnaviv2003@gmail.com`
