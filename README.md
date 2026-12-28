@@ -31,10 +31,10 @@ flowchart LR
 - **3-Modality Fusion (14 Unified / 28 Speech Emotions):** Combines facial expressions (`angry, disgust, fear, happy, neutral, sad, surprise` + compound cues `excited, confused, frustrated, anxious, calm`), acoustic voice tone (`Wav2Vec2 SER`), and spoken semantics (`RoBERTa GoEmotions` 28 classes).
 - **99+ Language Speech Support:** `faster-whisper` auto-detects spoken language (Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Spanish, French, German, Arabic, Japanese, Korean, Chinese, English, and more), displays the native transcript, and translates non-English utterances internally to English for accurate GoEmotions scoring — no extra model swap needed.
 - **Cross-Modal Mismatch / Sarcasm Indicator:** Surfaces subtle alerts when facial expression contradicts spoken sentiment (e.g., smiling face vs. angry/frustrated words).
-- **Modern Vision & 478-Point Mesh Tracking:** **MediaPipe Face Landmarker** tracks **478 3D facial landmarks + true iris centers + ARKit blendshapes** with **adaptive EMA smoothing** and HiDPI `object-fit: cover` projection (falls back to **OpenCV YuNet ONNX** automatically). Crops use a **15% context margin** and sub-pixel iris alignment.
+- **Face Tracking & 478-Point Mesh:** **MediaPipe Face Landmarker** tracks **478 3D facial landmarks + true iris centers + ARKit blendshapes** with **adaptive EMA smoothing** and HiDPI `object-fit: cover` projection (falls back to **OpenCV YuNet ONNX** automatically). Crops use a **15% context margin** and sub-pixel iris alignment.
 - **Hot-Swappable Backends:** Switch live between **`ConvNeXt-V2-Large`** and **`ViT-Base Multi-Dataset`**, and between **PyTorch CUDA (`BF16`/`FP16`/`FP32`)** and **ONNX Runtime**.
-- **Clean Studio UI:** Restrained obsidian interface with precision corner-bracket overlays, live mic dB meter, dynamic emotion distribution (top 7 + expandable 14), Chart.js timeline, video upload analysis, and one-click CSV/JSON exports.
-- **Engineering Polish:** `uv` + `pyproject.toml`, Pydantic v2, `.env.example`, Ruff lint, `pytest` unit tests, Docker + Compose, GitHub Actions CI, ONNX export script, and local hardware benchmarking.
+- **Web Dashboard:** Dark UI with landmark overlays, live mic dB meter, emotion distribution (top 7 + expandable 14), Chart.js timeline, video upload analysis, and CSV/JSON exports.
+- **Tooling:** `uv` + `pyproject.toml`, Pydantic v2, `.env.example`, Ruff lint, `pytest` unit tests, Docker + Compose, GitHub Actions CI, ONNX export script, and local hardware benchmarking.
 
 ---
 
@@ -124,7 +124,7 @@ Measured locally on **NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM)**, batch si
 ---
 
 ## Credits & Third-Party Licenses
-Application source code is released under the **MIT License** ([LICENSE](LICENSE)). Pretrained weights are governed by their original licenses:
+Application source code is released under the **MIT License** ([LICENSE](LICENSE)). Pretrained weights are governed by their original authors' licenses (see [NOTICE](NOTICE)):
 
 | Asset | Author / Repo | License |
 | :--- | :--- | :--- |
@@ -135,5 +135,3 @@ Application source code is released under the **MIT License** ([LICENSE](LICENSE
 | **Speech Recognition (99+ langs)** | [Systran/faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) | **MIT** |
 | **28-Emotion Text Classifier** | [SamLowe/roberta-base-go_emotions](https://huggingface.co/SamLowe/roberta-base-go_emotions) | **MIT** |
 | **Voice Tone SER Classifier** | [Dpngtm/wav2vec2-emotion-recognition](https://huggingface.co/Dpngtm/wav2vec2-emotion-recognition) | **MIT** |
-
-See [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) for architecture notes and likely interview questions.

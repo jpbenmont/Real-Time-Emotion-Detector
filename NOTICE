@@ -1,0 +1,5 @@
+Third-Party Model Notices
+
+The MIT License in LICENSE covers the AffectPulse application source code only.
+Pretrained model weights downloaded at runtime are governed by their respective
+authors' licenses (see README.md for full attribution and license links).

@@ -76,8 +76,9 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="AffectPulse API",
     description=(
-        "Real-Time Facial Emotion & Engagement Monitor powered by YuNet 5-point alignment, "
-        "ConvNeXt-V2-Large / ViT-Base, PyTorch CUDA BF16, and ONNX Runtime."
+        "Real-Time Multimodal Emotion & Engagement Studio powered by MediaPipe 478-pt Face Landmarker "
+        "(YuNet fallback), ConvNeXt-V2-Large / ViT-Base, faster-whisper, GoEmotions, Wav2Vec2 SER, "
+        "PyTorch CUDA AMP, and ONNX Runtime."
     ),
     version="1.0.0",
     lifespan=lifespan,

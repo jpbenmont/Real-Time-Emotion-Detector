@@ -1,7 +1,7 @@
 [project]
 name = "affectpulse"
 version = "1.0.0"
-description = "Real-Time Facial Emotion & Engagement Monitor with YuNet 5-point alignment, ConvNeXt-V2 / ViT models, PyTorch BF16 & ONNX Runtime."
+description = "Real-time multimodal emotion & engagement studio with MediaPipe 478-pt mesh (YuNet fallback), ConvNeXt-V2 / ViT, faster-whisper, GoEmotions, Wav2Vec2 SER, PyTorch AMP & ONNX Runtime."
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = { text = "MIT" }
